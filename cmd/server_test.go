@@ -85,6 +85,7 @@ var testFlags = map[string]any{
 	FailOnPreWorkflowHookError:       false,
 	GHAllowMergeableBypassApply:      false,
 	GHHostnameFlag:                   "ghhostname",
+	GHLockLabelFlag:                  "atlantis-locked",
 	GHTeamAllowlistFlag:              "",
 	GHTokenFlag:                      "token",
 	GHTokenFileFlag:                  "",

@@ -74,6 +74,14 @@ func (a *NotConfiguredVCSClient) GetPullLabels(_ logging.SimpleLogging, _ models
 	return nil, a.err()
 }
 
+func (a *NotConfiguredVCSClient) AddPullLabel(_ logging.SimpleLogging, _ models.Repo, _ models.PullRequest, _ string) error {
+	return a.err()
+}
+
+func (a *NotConfiguredVCSClient) RemovePullLabel(_ logging.SimpleLogging, _ models.Repo, _ models.PullRequest, _ string) error {
+	return a.err()
+}
+
 func (a *NotConfiguredVCSClient) GetChildTeams(_ logging.SimpleLogging, _ models.Repo, _ string) ([]string, error) {
 	return nil, nil
 }

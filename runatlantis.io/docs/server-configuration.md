@@ -869,6 +869,29 @@ or from the GitHub API, to be on this host. The comparison ignores case and port
 Previously, Atlantis checked only the path of a GitHub clone URL (`/owner/repo.git`) and accepted any host. Now the clone URL host of both the base and head repository must equal `--gh-hostname`, and a clone URL with no host is rejected. A mismatched pull request webhook is answered with HTTP 400 and the body contains `expected clone url host "<gh-hostname>" but had "<host>"`; nothing is planned. If you run GitHub Enterprise, set `--gh-hostname` to the host that appears in your repositories' clone URLs (the `clone_url` field in webhook payloads), and check webhook deliveries in GitHub for 400 responses after upgrading.
 :::
 
+### `--gh-lock-label`
+
+```bash
+atlantis server --gh-lock-label="atlantis locked"
+# or
+ATLANTIS_GH_LOCK_LABEL="atlantis locked"
+```
+
+Name of a label that Atlantis adds to a GitHub pull request while the pull request holds a project lock.
+Atlantis removes the label when the pull request holds no more locks.
+This happens when the locks are deleted with `atlantis unlock`, deleted in the Atlantis UI, or released because the pull request was merged or closed.
+Disabled by default (empty value).
+
+Notes:
+
+- Only GitHub pull requests get the label.
+  Atlantis does not label pull requests on other VCS providers.
+- The Atlantis GitHub user or app needs permission to add and remove labels on pull requests.
+  GitHub creates the label if it does not exist.
+- Labeling is best effort.
+  If Atlantis cannot change a label, it logs a warning and continues with the lock operation.
+- Atlantis does not label pull requests when `--disable-repo-locking` is set.
+
 ### `--gh-org`
 
 ```bash

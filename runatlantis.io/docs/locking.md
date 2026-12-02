@@ -43,6 +43,12 @@ You can click on a lock to view its details:
     <img src="./images/lock-detail-ui.png" alt="Lock Detail View" height="400px">
 </p>
 
+## Labeling the Pull Request That Holds a Lock
+
+When comments are turned off for your webhooks, it can be hard to see which pull request holds a lock.
+Set [`--gh-lock-label`](server-configuration.md#gh-lock-label) to make Atlantis add a label to each GitHub pull request that holds a lock.
+Atlantis removes the label when the pull request holds no more locks.
+
 ## Unlocking
 
 The project and workspace will be automatically unlocked when the PR is merged or closed.

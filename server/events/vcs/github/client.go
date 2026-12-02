@@ -1347,3 +1347,28 @@ func (g *Client) GetPullLabels(logger logging.SimpleLogging, repo models.Repo, p
 
 	return labels, nil
 }
+
+// AddPullLabel adds a label to a pull request. GitHub creates the label in the
+// repository if it does not exist, and ignores labels that are already present.
+func (g *Client) AddPullLabel(logger logging.SimpleLogging, repo models.Repo, pull models.PullRequest, label string) error {
+	logger.Debug("Adding label %q to GitHub pull request %d", label, pull.Num)
+	_, resp, err := g.client.Issues.AddLabelsToIssue(g.ctx, repo.Owner, repo.Name, pull.Num, []string{label})
+	if resp != nil {
+		logger.Debug("POST /repos/%v/%v/issues/%d/labels returned: %v", repo.Owner, repo.Name, pull.Num, resp.StatusCode)
+	}
+	return err
+}
+
+// RemovePullLabel removes a label from a pull request. A label that is not on
+// the pull request is not an error.
+func (g *Client) RemovePullLabel(logger logging.SimpleLogging, repo models.Repo, pull models.PullRequest, label string) error {
+	logger.Debug("Removing label %q from GitHub pull request %d", label, pull.Num)
+	resp, err := g.client.Issues.RemoveLabelForIssue(g.ctx, repo.Owner, repo.Name, pull.Num, label)
+	if resp != nil {
+		logger.Debug("DELETE /repos/%v/%v/issues/%d/labels/%s returned: %v", repo.Owner, repo.Name, pull.Num, label, resp.StatusCode)
+		if resp.StatusCode == http.StatusNotFound {
+			return nil
+		}
+	}
+	return err
+}

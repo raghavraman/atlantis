@@ -2422,3 +2422,66 @@ func TestClient_SecondaryRateLimitHandling_CreateComment(t *testing.T) {
 	Assert(t, calls > maxCalls, "Expected more than %d calls due to rate limiting, but got %d", maxCalls, calls)
 
 }
+
+func TestClient_AddPullLabel(t *testing.T) {
+	logger := logging.NewNoopLogger(t)
+	var gotBody string
+	testServer := httptest.NewTLSServer(
+		http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodPost || r.RequestURI != "/api/v3/repos/runatlantis/atlantis/issues/1/labels" {
+				t.Errorf("got unexpected request %s %q", r.Method, r.RequestURI)
+				http.Error(w, "not found", http.StatusNotFound)
+				return
+			}
+			body, err := io.ReadAll(r.Body)
+			Ok(t, err)
+			gotBody = string(body)
+			w.Write([]byte(`[{"name": "atlantis locked"}]`)) // nolint: errcheck
+		}))
+	defer testServer.Close()
+	testServerURL, err := url.Parse(testServer.URL)
+	Ok(t, err)
+	client, err := github.New(testServerURL.Host, &github.UserCredentials{"user", "pass", ""}, github.Config{}, 0, logger)
+	Ok(t, err)
+	defer disableSSLVerification()()
+
+	err = client.AddPullLabel(logger, models.Repo{Owner: "runatlantis", Name: "atlantis"}, models.PullRequest{Num: 1}, "atlantis locked")
+	Ok(t, err)
+	Equals(t, `["atlantis locked"]`, strings.TrimSpace(gotBody))
+}
+
+func TestClient_RemovePullLabel(t *testing.T) {
+	cases := []struct {
+		description string
+		status      int
+		expErr      bool
+	}{
+		{"label removed", http.StatusOK, false},
+		{"label already absent", http.StatusNotFound, false},
+		{"server error", http.StatusInternalServerError, true},
+	}
+	for _, c := range cases {
+		t.Run(c.description, func(t *testing.T) {
+			logger := logging.NewNoopLogger(t)
+			testServer := httptest.NewTLSServer(
+				http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					if r.Method != http.MethodDelete || r.RequestURI != "/api/v3/repos/runatlantis/atlantis/issues/1/labels/atlantis%20locked" {
+						t.Errorf("got unexpected request %s %q", r.Method, r.RequestURI)
+						http.Error(w, "not found", http.StatusNotFound)
+						return
+					}
+					w.WriteHeader(c.status)
+					w.Write([]byte(`{"message": "x"}`)) // nolint: errcheck
+				}))
+			defer testServer.Close()
+			testServerURL, err := url.Parse(testServer.URL)
+			Ok(t, err)
+			client, err := github.New(testServerURL.Host, &github.UserCredentials{"user", "pass", ""}, github.Config{}, 0, logger)
+			Ok(t, err)
+			defer disableSSLVerification()()
+
+			err = client.RemovePullLabel(logger, models.Repo{Owner: "runatlantis", Name: "atlantis"}, models.PullRequest{Num: 1}, "atlantis locked")
+			Equals(t, c.expErr, err != nil)
+		})
+	}
+}
