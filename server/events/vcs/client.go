@@ -48,6 +48,16 @@ type Client interface {
 	// GetPullLabels returns the labels of a pull request
 	GetPullLabels(logger logging.SimpleLogging, repo models.Repo, pull models.PullRequest) ([]string, error)
 
+	// AddPullLabel adds a label to a pull request. Adding a label that is already
+	// present is not an error. Returns common.ErrPullLabelsNotSupported when the
+	// VCS provider cannot manage labels.
+	AddPullLabel(logger logging.SimpleLogging, repo models.Repo, pull models.PullRequest, label string) error
+
+	// RemovePullLabel removes a label from a pull request. Removing a label that is
+	// not present is not an error. Returns common.ErrPullLabelsNotSupported when the
+	// VCS provider cannot manage labels.
+	RemovePullLabel(logger logging.SimpleLogging, repo models.Repo, pull models.PullRequest, label string) error
+
 	// GetChildTeams returns the slugs of all teams that are children of the given team.
 	// Returns nil, nil for VCS providers that don't support team hierarchies.
 	GetChildTeams(logger logging.SimpleLogging, repo models.Repo, teamSlug string) ([]string, error)

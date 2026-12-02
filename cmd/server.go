@@ -89,6 +89,7 @@ const (
 	FailOnPreWorkflowHookError       = "fail-on-pre-workflow-hook-error"
 	HideUnchangedPlanComments        = "hide-unchanged-plan-comments"
 	GHHostnameFlag                   = "gh-hostname"
+	GHLockLabelFlag                  = "gh-lock-label"
 	GHTeamAllowlistFlag              = "gh-team-allowlist"
 	GHTokenFlag                      = "gh-token"
 	GHTokenFileFlag                  = "gh-token-file" // nolint: gosec
@@ -338,6 +339,11 @@ var stringFlags = map[string]stringFlag{
 	GHHostnameFlag: {
 		description:  "Hostname of your Github Enterprise installation. If using github.com, no need to set.",
 		defaultValue: DefaultGHHostname,
+	},
+	GHLockLabelFlag: {
+		description: "Name of a label that Atlantis adds to a GitHub pull request while the pull request holds a project lock. " +
+			"Atlantis removes the label when the pull request holds no more locks. " +
+			"Disabled when empty.",
 	},
 	GHTeamAllowlistFlag: {
 		description: "Comma separated list of key-value pairs representing the GitHub teams and the operations that " +

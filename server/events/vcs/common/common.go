@@ -7,6 +7,7 @@ package common
 
 import (
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"net/http"
 	"regexp"
@@ -14,6 +15,10 @@ import (
 
 	"github.com/runatlantis/atlantis/server/logging"
 )
+
+// ErrPullLabelsNotSupported is returned by VCS clients that cannot add or remove
+// pull request labels.
+var ErrPullLabelsNotSupported = errors.New("pull request labels are not supported by this VCS provider")
 
 // estimateBuffer is subtracted when estimating the start position for closure-type
 // detection. It compensates for the difference between the estimated and actual

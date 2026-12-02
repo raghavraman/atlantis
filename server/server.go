@@ -547,6 +547,10 @@ func NewServer(userConfig UserConfig, config Config) (*Server, error) {
 		lockingClient = noOpLocker
 	} else {
 		lockingClient = locking.NewClient(database)
+		if userConfig.GithubLockLabel != "" {
+			logger.Info("GitHub pull requests that hold a project lock get the label %q", userConfig.GithubLockLabel)
+			lockingClient = locking.NewLabelingLocker(lockingClient, vcsClient, userConfig.GithubLockLabel, logger)
+		}
 	}
 	disableGlobalApplyLock := userConfig.DisableGlobalApplyLock
 

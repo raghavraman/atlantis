@@ -439,6 +439,14 @@ func (b *Client) GetPullLabels(_ logging.SimpleLogging, _ models.Repo, _ models.
 	return nil, fmt.Errorf("not yet implemented")
 }
 
+func (b *Client) AddPullLabel(_ logging.SimpleLogging, _ models.Repo, _ models.PullRequest, _ string) error {
+	return common.ErrPullLabelsNotSupported
+}
+
+func (b *Client) RemovePullLabel(_ logging.SimpleLogging, _ models.Repo, _ models.PullRequest, _ string) error {
+	return common.ErrPullLabelsNotSupported
+}
+
 func (b *Client) GetChildTeams(_ logging.SimpleLogging, _ models.Repo, _ string) ([]string, error) {
 	return nil, nil
 }

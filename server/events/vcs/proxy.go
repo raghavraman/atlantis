@@ -112,6 +112,14 @@ func (d *ClientProxy) GetPullLabels(logger logging.SimpleLogging, repo models.Re
 	return d.clients[repo.VCSHost.Type].GetPullLabels(logger, repo, pull)
 }
 
+func (d *ClientProxy) AddPullLabel(logger logging.SimpleLogging, repo models.Repo, pull models.PullRequest, label string) error {
+	return d.clients[repo.VCSHost.Type].AddPullLabel(logger, repo, pull, label)
+}
+
+func (d *ClientProxy) RemovePullLabel(logger logging.SimpleLogging, repo models.Repo, pull models.PullRequest, label string) error {
+	return d.clients[repo.VCSHost.Type].RemovePullLabel(logger, repo, pull, label)
+}
+
 func (d *ClientProxy) GetChildTeams(logger logging.SimpleLogging, repo models.Repo, teamSlug string) ([]string, error) {
 	return d.clients[repo.VCSHost.Type].GetChildTeams(logger, repo, teamSlug)
 }

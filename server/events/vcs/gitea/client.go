@@ -597,6 +597,16 @@ func (c *Client) GetCloneURL(logger logging.SimpleLogging, _ models.VCSHostType,
 	return repository.CloneURL, nil
 }
 
+// AddPullLabel is not supported for Gitea yet.
+func (c *Client) AddPullLabel(_ logging.SimpleLogging, _ models.Repo, _ models.PullRequest, _ string) error {
+	return common.ErrPullLabelsNotSupported
+}
+
+// RemovePullLabel is not supported for Gitea yet.
+func (c *Client) RemovePullLabel(_ logging.SimpleLogging, _ models.Repo, _ models.PullRequest, _ string) error {
+	return common.ErrPullLabelsNotSupported
+}
+
 // GetPullLabels returns the labels of a pull request
 func (c *Client) GetPullLabels(logger logging.SimpleLogging, repo models.Repo, pull models.PullRequest) ([]string, error) {
 	logger.Debug("Getting labels for Gitea pull request %d", pull.Num)
